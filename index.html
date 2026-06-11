@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HUMAN_OR_BOT.exe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Particle canvas (cursor effects) -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Code rain canvas (background) -->
+  <canvas id="rainCanvas"></canvas>
+
+  <!-- ══ SCREEN: BOOT ══════════════════════════════════════════ -->
+  <div class="screen active" id="screen-boot">
+    <div class="boot-inner">
+      <div class="boot-logo">
+        <div class="logo-line"><span class="logo-bracket">[</span><span class="logo-human">HUMAN</span><span class="logo-sep">_OR_</span><span class="logo-bot">BOT</span><span class="logo-bracket">]</span><span class="logo-exe">.exe</span></div>
+        <div class="logo-sub">// v3.1.4 — pattern recognition engine</div>
+      </div>
+      <div class="boot-log" id="boot-log"></div>
+      <div class="boot-ready" id="boot-ready" style="display:none">
+        <div class="ready-line">system ready<span class="blink-cursor">█</span></div>
+        <button class="btn-primary" id="btn-boot">▶ &nbsp;INITIALIZE_GAME()</button>
+        <div class="highscore-display">
+          <span class="hs-label">// highest score:</span>
+          <span class="hs-val" id="hs-val">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: GAME ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-game">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="tb-item">
+          <span class="tb-key">score</span>
+          <span class="tb-val" id="tb-score">0000</span>
+        </div>
+        <div class="tb-item">
+          <span class="tb-key">streak</span>
+          <span class="tb-val" id="tb-streak">x0</span>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div class="level-display">
+          <span class="lvl-label">LVL</span>
+          <span class="lvl-num" id="lvl-num">01</span>
+          <span class="lvl-of">/100</span>
+        </div>
+        <div class="level-bar-wrap">
+          <div class="level-bar" id="level-bar"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="tb-item">
+          <span class="tb-key">best</span>
+          <span class="tb-val highlight" id="tb-best">0000</span>
+        </div>
+        <div class="tb-item">
+          <span class="tb-key">timer</span>
+          <span class="tb-val danger" id="tb-timer">--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main game area -->
+    <div class="game-area">
+
+      <!-- Left panel — stats -->
+      <div class="side-panel left-panel">
+        <div class="panel-title">// session.log</div>
+        <div class="stat-row"><span class="sr-k">correct</span><span class="sr-v green" id="stat-correct">0</span></div>
+        <div class="stat-row"><span class="sr-k">wrong</span><span class="sr-v red" id="stat-wrong">0</span></div>
+        <div class="stat-row"><span class="sr-k">accuracy</span><span class="sr-v" id="stat-acc">--%</span></div>
+        <div class="panel-divider"></div>
+        <div class="panel-title">// diff.curve</div>
+        <div class="diff-bars" id="diff-bars"></div>
+        <div class="panel-divider"></div>
+        <div class="panel-title">// penalty</div>
+        <div class="penalty-preview" id="penalty-preview">-0 pts</div>
+      </div>
+
+      <!-- Center — the sentence -->
+      <div class="center-stage">
+        <div class="stage-header">
+          <span class="stage-label">// analyzing pattern #<span id="pattern-num">001</span></span>
+          <span class="stage-tag" id="stage-tag">LEVEL_01</span>
+        </div>
+
+        <div class="sentence-frame" id="sentence-frame">
+          <div class="sentence-noise"></div>
+          <div class="sentence-corner tl"></div>
+          <div class="sentence-corner tr"></div>
+          <div class="sentence-corner bl"></div>
+          <div class="sentence-corner br"></div>
+          <div class="sentence-prefix">OUTPUT &gt;&gt; </div>
+          <div class="sentence-text" id="sentence-text"></div>
+          <span class="type-cursor" id="type-cursor">█</span>
+        </div>
+
+        <div class="hint-strip" id="hint-strip">
+          <span class="hint-dot" id="hint-dot"></span>
+          <span class="hint-text" id="hint-text">analyze the pattern...</span>
+        </div>
+
+        <!-- Choice buttons -->
+        <div class="choice-row">
+          <button class="choice-btn human-btn" id="btn-human">
+            <div class="choice-icon">👤</div>
+            <div class="choice-label">HUMAN</div>
+            <div class="choice-sub">written by a person</div>
+            <div class="choice-key">[H]</div>
+          </button>
+          <div class="choice-vs">??</div>
+          <button class="choice-btn bot-btn" id="btn-bot">
+            <div class="choice-icon">🤖</div>
+            <div class="choice-label">BOT</div>
+            <div class="choice-sub">generated by AI</div>
+            <div class="choice-key">[B]</div>
+          </button>
+        </div>
+
+        <!-- Feedback -->
+        <div class="feedback-zone" id="feedback-zone" style="display:none">
+          <div class="fb-result" id="fb-result"></div>
+          <div class="fb-explain" id="fb-explain"></div>
+          <div class="fb-pts" id="fb-pts"></div>
+          <button class="btn-next" id="btn-next">next pattern → [Enter]</button>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="side-panel right-panel">
+        <div class="panel-title">// clue.hints</div>
+        <div class="clue-list" id="clue-list"></div>
+        <div class="panel-divider"></div>
+        <div class="panel-title">// history</div>
+        <div class="history-list" id="history-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: RESULT ════════════════════════════════════════ -->
+  <div class="screen" id="screen-result">
+    <div class="result-inner">
+      <div class="result-pre" id="result-pre">// process terminated</div>
+      <div class="result-grade" id="result-grade">A+</div>
+      <div class="result-title" id="result-title">PATTERN_MASTER</div>
+      <div class="result-sub" id="result-sub">You can't be fooled.</div>
+      <div class="result-stats-grid">
+        <div class="rsg-item"><div class="rsg-n" id="rs-score">0</div><div class="rsg-l">final score</div></div>
+        <div class="rsg-item"><div class="rsg-n" id="rs-acc">0%</div><div class="rsg-l">accuracy</div></div>
+        <div class="rsg-item"><div class="rsg-n" id="rs-streak">0</div><div class="rsg-l">best streak</div></div>
+        <div class="rsg-item"><div class="rsg-n" id="rs-level">1</div><div class="rsg-l">level reached</div></div>
+      </div>
+      <div class="result-new-best" id="result-new-best" style="display:none">🏆 NEW HIGH SCORE!</div>
+      <div class="result-btns">
+        <button class="btn-ghost" id="btn-share-result">share result</button>
+        <button class="btn-primary" id="btn-play-again">↺ &nbsp;RESTART_GAME()</button>
+        <button class="btn-ghost" id="btn-home">home</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
